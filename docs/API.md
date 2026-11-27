@@ -20,6 +20,9 @@ Base URL: `https://tracker-production-b258.up.railway.app`
 - `GET /api/v1/clients` — clientes.
 - `GET /api/v1/collaborators` — operadores (responsáveis).
 
+### Clientes
+- `POST /api/v1/clients` — cria cliente. Body: `name` obrigatório; `slug` opcional (gerado a partir do nome se omitido; se enviado e já existir, retorna 409); opcionais `hasDesigner (default true), active (default true), brand (roi|nitroads, default roi), ticket, contractDate (ISO), services (array), setupFee, setupInstallments, operatorIds (array de collaboratorId), links ([{label,url}]), driveUrl, usefulInfo, logoUrl1..3, notes`.
+
 ### Cards
 - `POST /api/v1/cards` — cria. Body: `boardId` e `title` obrigatórios; opcionais `description, status, priority (baixa|media|alta), assigneeId, tagId, clientId, parentId, dueDate (ISO), actorName`.
 - `GET /api/v1/cards?boardId=&status=&clientId=&assigneeId=&overdue=true&limit=50` — lista/filtra.
@@ -43,6 +46,11 @@ BASE="https://tracker-production-b258.up.railway.app"
 
 # 1) descobrir um board e seus ids
 curl -s -H "Authorization: Bearer $TOKEN" "$BASE/api/v1/boards"
+
+# 1b) criar um cliente (slug gerado a partir do nome)
+curl -s -X POST "$BASE/api/v1/clients" \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"name":"Loja Exemplo","brand":"nitroads","hasDesigner":true}'
 
 # 2) gerar um card
 curl -s -X POST "$BASE/api/v1/cards" \
