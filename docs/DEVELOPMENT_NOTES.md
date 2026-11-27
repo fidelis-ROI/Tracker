@@ -437,3 +437,9 @@ Sem migracao. `/api/operador/responses` filtrava so por `trafegoCollab` (o gesto
 ## 25. Dashboard admin — "NPS por cliente" (2026-10-21)
 
 Sem migracao. Nova secao no `/admin/dashboard` (apos as metricas): seletor de cliente proprio que, ao escolher, busca `/api/admin/responses?clientId=<id>` (sem mes = todos os periodos) e mostra so as respostas de NPS daquele cliente — NPS de aquisicao + total de respostas no topo, e cada resposta com data/hora, periodo, nota Aquisicao/Entrega (NpsLabel) e comentario. Independente dos filtros de mes/operador do topo.
+
+---
+
+## 26. API publica por token (/api/v1) (2026-11-27)
+
+Sem migracao. API REST por token unico (`TRACKER_API_TOKEN` em env) para integracoes externas. Helper `lib/apiAuth.ts` (Bearer ou x-api-key, compare timing-safe; sem a env, nega tudo). Rotas em `app/api/v1/`: cards (GET lista/filtros, POST cria), cards/[id] (GET, PATCH preencher/mover), cards/[id]/comments (POST), metrics (GET contagens), e leitura boards/clients/collaborators/nps. Reaproveita lib/boards (nextCardCode, logActivity) e lib/notifications (notify). Ator das acoes via API = body.actorName ou "API". Doc em `docs/API.md`. **Para funcionar em prod: definir `TRACKER_API_TOKEN` no Railway e o app estar no ar.**
