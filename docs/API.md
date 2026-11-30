@@ -24,11 +24,16 @@ Base URL: `https://tracker-production-b258.up.railway.app`
 - `POST /api/v1/clients` — cria cliente. Body: `name` obrigatório; `slug` opcional (gerado a partir do nome se omitido; se enviado e já existir, retorna 409); opcionais `hasDesigner (default true), active (default true), brand (roi|nitroads, default roi), ticket, contractDate (ISO), services (array), setupFee, setupInstallments, operatorIds (array de collaboratorId), links ([{label,url}]), driveUrl, usefulInfo, logoUrl1..3, notes`.
 
 ### Cards
-- `POST /api/v1/cards` — cria. Body: `boardId` e `title` obrigatórios; opcionais `description, status, priority (baixa|media|alta), assigneeId, tagId, clientId, parentId, dueDate (ISO), actorName`.
+- `POST /api/v1/cards` — cria. Body: `boardId` e `title` obrigatórios; opcionais `description, status, priority (baixa|media|alta), assigneeId, tagId, clientId, parentId, dueDate (ISO), checklist ([{text, done?}]), actorName`.
 - `GET /api/v1/cards?boardId=&status=&clientId=&assigneeId=&overdue=true&limit=50` — lista/filtra.
 - `GET /api/v1/cards/:id` — card completo (checklist, comentários, subtarefas).
 - `PATCH /api/v1/cards/:id` — atualiza/move/preenche. Body: qualquer de `title, description, status, priority, assigneeId, coAssigneeId, tagId, clientId, startDate, dueDate, actorName`.
 - `POST /api/v1/cards/:id/comments` — Body: `body` (texto), `actorName` opcional.
+
+### Checklist
+- `POST /api/v1/cards/:id/checklist` — adiciona itens ao fim do checklist. Body: `items` (`[{text, done?}]`, obrigatório), `actorName` opcional. Registra na timeline.
+- `PATCH /api/v1/cards/:id/checklist/:itemId` — marca feito/reabre ou edita o texto. Body: `done` e/ou `text`, `actorName` opcional. Registra na timeline quando o item é marcado como feito ou reaberto.
+- Apagar item **não** é exposto na API — remoção só pela tela.
 
 ### Medir
 - `GET /api/v1/metrics?boardId=&clientId=` → `{ total, open, done, overdue, byStatus, byPriority, byAssignee[] }`.
@@ -66,6 +71,16 @@ curl -s -X PATCH "$BASE/api/v1/cards/<CARD_ID>" \
 curl -s -X POST "$BASE/api/v1/cards/<CARD_ID>/comments" \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{"body":"Primeira versão no ar","actorName":"n8n"}'
+
+# 4b) adicionar itens ao checklist
+curl -s -X POST "$BASE/api/v1/cards/<CARD_ID>/checklist" \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"items":[{"text":"Briefing aprovado"},{"text":"Criativos no ar"}],"actorName":"n8n"}'
+
+# 4c) marcar um item do checklist como feito
+curl -s -X PATCH "$BASE/api/v1/cards/<CARD_ID>/checklist/<ITEM_ID>" \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"done":true}'
 
 # 5) acompanhar os atrasados de um cliente
 curl -s -H "Authorization: Bearer $TOKEN" "$BASE/api/v1/cards?clientId=<CLIENT_ID>&overdue=true"

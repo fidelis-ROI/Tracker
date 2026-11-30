@@ -66,6 +66,7 @@ const createSchema = z.object({
   clientId: z.string().nullable().optional(),
   parentId: z.string().nullable().optional(),
   dueDate: z.string().nullable().optional(),
+  checklist: z.array(z.object({ text: z.string().min(1), done: z.boolean().optional() })).optional(),
   actorName: z.string().optional(), // quem está criando via API (default "API")
 });
 
@@ -108,6 +109,13 @@ export async function POST(req: NextRequest) {
     });
 
     await logActivity(card.id, actorName, "created", data.parentId ? "criou a subtarefa (via API)" : "criou o card (via API)");
+
+    if (data.checklist && data.checklist.length > 0) {
+      await prisma.cardChecklistItem.createMany({
+        data: data.checklist.map((it, i) => ({ cardId: card.id, text: it.text, done: it.done ?? false, order: (i + 1) * 1000 })),
+      });
+      await logActivity(card.id, actorName, "checklist", `adicionou ${data.checklist.length} ${data.checklist.length === 1 ? "item" : "itens"} ao checklist (via API)`);
+    }
 
     if (data.assigneeId) {
       await notify({ recipientIds: [data.assigneeId], actorName, type: "assigned", card: { id: card.id, code: card.code, title: card.title, boardId: card.board.id } });
