@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { CardPanel } from "@/components/boards/CardPanel";
 import type { KanbanCard, BoardMeta, Collaborator } from "@/components/boards/types";
+import { clientColor } from "@/lib/clientColor";
 import { ArrowLeft, Plus, MessageSquare, Paperclip, CheckSquare, GitBranch, ListFilter, X, AlertTriangle, ChevronDown } from "lucide-react";
 
 const COLUMNS: { key: string; label: string }[] = [
@@ -409,7 +410,10 @@ export function BoardView({ boardId, basePath }: { boardId: string; basePath: st
                         <div className="flex items-center justify-between gap-2 mt-2">
                           <p className="text-[10.5px] font-mono text-faint">{card.code}</p>
                           {card.client && (
-                            <span className="text-[10.5px] font-semibold text-brand-soft truncate max-w-[55%]" title={card.client.name}>{card.client.name}</span>
+                            <span className="flex items-center gap-1 min-w-0 max-w-[55%]" title={card.client.name}>
+                              <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: clientColor(card.client) }} />
+                              <span className="text-[10.5px] font-semibold truncate" style={{ color: clientColor(card.client) }}>{card.client.name}</span>
+                            </span>
                           )}
                         </div>
                       </div>

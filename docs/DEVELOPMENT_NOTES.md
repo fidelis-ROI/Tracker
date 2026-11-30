@@ -444,6 +444,17 @@ Sem migracao. Nova secao no `/admin/dashboard` (apos as metricas): seletor de cl
 
 Sem migracao. API REST por token unico (`TRACKER_API_TOKEN` em env) para integracoes externas. Helper `lib/apiAuth.ts` (Bearer ou x-api-key, compare timing-safe; sem a env, nega tudo). Rotas em `app/api/v1/`: cards (GET lista/filtros, POST cria), cards/[id] (GET, PATCH preencher/mover), cards/[id]/comments (POST), metrics (GET contagens), e leitura boards/clients/collaborators/nps. Reaproveita lib/boards (nextCardCode, logActivity) e lib/notifications (notify). Ator das acoes via API = body.actorName ou "API". Doc em `docs/API.md`. **Para funcionar em prod: definir `TRACKER_API_TOKEN` no Railway e o app estar no ar.**
 
+## 27. Cor por cliente no kanban (2026-11-30)
+
+**MIGRACAO PENDENTE** (rodar no Railway): `prisma/migrations/20261130000000_client_color/` → `ALTER TABLE "Client" ADD COLUMN "color" TEXT;`. Ate aplicar, o app quebra em queries que fazem `select color` (board, clientes). Aplicar com `npx prisma migrate deploy` no Console do Railway.
+
+- **Schema**: `Client.color String?` (hex `#RRGGBB`; null = cor automatica derivada do id).
+- **Helper** `lib/clientColor.ts`: paleta `CLIENT_COLORS` (12 tons), `autoClientColor(id)` (hash estavel do id → paleta), `clientColor(client)` (a escolhida ou a automatica). Usado no card do kanban e na tela de clientes.
+- **Card do kanban** (`components/boards/BoardView.tsx`): nome do cliente agora com bolinha + texto na cor do cliente (antes era sempre roxo `text-brand-soft`). API do board (`/api/admin/boards/[id]`) passou a trazer `client.color`.
+- **Cadastro de cliente** (`app/admin/clientes`): seletor "Cor no kanban" (12 swatches + cor personalizada via `<input type=color>` + botao "Automatica" que limpa). Lista mostra a bolinha de cor ao lado do nome. APIs admin (`POST`/`PUT /api/admin/clients`) e publica (`POST /api/v1/clients`) aceitam `color` (validado `^#[0-9a-fA-F]{6}$`).
+
+---
+
 - **2026-11-30** — checklist aberto ao token. Novas rotas: `POST /api/v1/cards/:id/checklist` (body `items: [{text, done?}]`, adiciona no fim, loga na timeline, 404 `card_not_found`) e `PATCH /api/v1/cards/:id/checklist/:itemId` (body `done` e/ou `text`; valida que o item pertence ao card da URL — senao 404 `item_not_found`; loga na timeline so quando `done` muda de estado). `POST /api/v1/cards` passou a aceitar `checklist: [{text, done?}]` para criar card + itens de uma vez. Mesma logica do `app/api/admin/cards/[id]/checklist`, sem sessao (so token). **Apagar item/card continua fora da API** (so pela tela; DELETE nao foi exposto). Doc compartilhavel (Claude Docs) tambem atualizada.
 
 - **2026-11-27** — adicionado `POST /api/v1/clients` (cria cliente). `name` obrigatorio; `slug` opcional (gerado do nome com slugify, acentos removidos; se omitido e colidir, acrescenta sufixo `-2`, `-3`...; se enviado explicito e ja existir, 409 `slug_taken`). Opcionais espelham o schema admin (brand roi|nitroads, hasDesigner, active, ticket, contractDate, services[], setupFee, setupInstallments, operatorIds[], links[], driveUrl, usefulInfo, logoUrl1..3, notes). Mesma logica do `app/api/admin/clients` POST, mas sem sessao (so token). Doc compartilhavel (Claude Docs) tambem atualizada.

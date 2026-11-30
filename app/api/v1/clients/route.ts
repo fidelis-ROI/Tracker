@@ -10,7 +10,7 @@ export async function GET(req: NextRequest) {
   const clients = await prisma.client.findMany({
     where: { deletedAt: null },
     orderBy: { name: "asc" },
-    select: { id: true, name: true, slug: true, active: true, brand: true, hasDesigner: true },
+    select: { id: true, name: true, slug: true, active: true, brand: true, hasDesigner: true, color: true },
   });
 
   return NextResponse.json({ count: clients.length, clients });
@@ -34,6 +34,7 @@ const createSchema = z.object({
   hasDesigner: z.boolean().optional(),
   active: z.boolean().optional(),
   brand: z.enum(["roi", "nitroads"]).optional(),
+  color: z.string().regex(/^#[0-9a-fA-F]{6}$/).nullable().optional(),
   ticket: z.number().nullable().optional(),
   contractDate: z.string().nullable().optional(),
   services: z.array(z.string()).nullable().optional(),
@@ -77,6 +78,7 @@ export async function POST(req: NextRequest) {
         hasDesigner: rest.hasDesigner ?? true,
         active: rest.active ?? true,
         brand: rest.brand ?? "roi",
+        color: rest.color ?? undefined,
         ticket: rest.ticket ?? undefined,
         contractDate: rest.contractDate ? new Date(rest.contractDate) : undefined,
         services: rest.services ? JSON.stringify(rest.services) : undefined,
@@ -104,7 +106,7 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json(
-      { id: client.id, name: client.name, slug: client.slug, active: client.active, brand: client.brand, hasDesigner: client.hasDesigner },
+      { id: client.id, name: client.name, slug: client.slug, active: client.active, brand: client.brand, hasDesigner: client.hasDesigner, color: client.color },
       { status: 201 },
     );
   } catch (err) {

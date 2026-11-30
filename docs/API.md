@@ -21,7 +21,7 @@ Base URL: `https://tracker-production-b258.up.railway.app`
 - `GET /api/v1/collaborators` — operadores (responsáveis).
 
 ### Clientes
-- `POST /api/v1/clients` — cria cliente. Body: `name` obrigatório; `slug` opcional (gerado a partir do nome se omitido; se enviado e já existir, retorna 409); opcionais `hasDesigner (default true), active (default true), brand (roi|nitroads, default roi), ticket, contractDate (ISO), services (array), setupFee, setupInstallments, operatorIds (array de collaboratorId), links ([{label,url}]), driveUrl, usefulInfo, logoUrl1..3, notes`.
+- `POST /api/v1/clients` — cria cliente. Body: `name` obrigatório; `slug` opcional (gerado a partir do nome se omitido; se enviado e já existir, retorna 409); opcionais `hasDesigner (default true), active (default true), brand (roi|nitroads, default roi), color (#RRGGBB — cor no kanban; null/omitido = automática), ticket, contractDate (ISO), services (array), setupFee, setupInstallments, operatorIds (array de collaboratorId), links ([{label,url}]), driveUrl, usefulInfo, logoUrl1..3, notes`.
 
 ### Cards
 - `POST /api/v1/cards` — cria. Body: `boardId` e `title` obrigatórios; opcionais `description, status, priority (baixa|media|alta), assigneeId, tagId, clientId, parentId, dueDate (ISO), checklist ([{text, done?}]), actorName`.

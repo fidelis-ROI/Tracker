@@ -44,7 +44,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
       dueDate: true,
       assignee: { select: { id: true, name: true } },
       tag: { select: { id: true, name: true, color: true } },
-      client: { select: { id: true, name: true } },
+      client: { select: { id: true, name: true, color: true } },
       _count: {
         select: {
           subtasks: { where: { deletedAt: null } },

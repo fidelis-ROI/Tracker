@@ -10,6 +10,7 @@ const updateSchema = z.object({
   hasDesigner: z.boolean().optional(),
   active: z.boolean().optional(),
   brand: z.enum(["roi", "nitroads"]).optional(),
+  color: z.string().regex(/^#[0-9a-fA-F]{6}$/).nullable().optional(),
   ticket: z.number().nullable().optional(),
   contractDate: z.string().nullable().optional(),
   services: z.array(z.string()).nullable().optional(),

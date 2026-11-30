@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Plus, Copy, ExternalLink, Pencil, Lock, Search, Trash2 } from "lucide-react";
+import { CLIENT_COLORS, autoClientColor } from "@/lib/clientColor";
 
 interface Client {
   id: string;
@@ -18,6 +19,7 @@ interface Client {
   hasDesigner: boolean;
   active: boolean;
   brand: "roi" | "nitroads";
+  color?: string | null;
   createdAt: string;
   ticket?: number | null;
   contractDate?: string | null;
@@ -44,6 +46,7 @@ const schema = z.object({
   hasDesigner: z.boolean(),
   active: z.boolean(),
   brand: z.enum(["roi", "nitroads"]),
+  color: z.string().optional(),
   ticket: z.string().optional(),
   contractDate: z.string().optional(),
   setupFee: z.string().optional(),
@@ -100,6 +103,7 @@ export default function ClientesPage() {
   const hasDesignerValue = watch("hasDesigner");
   const activeValue = watch("active");
   const brandValue = watch("brand");
+  const colorValue = watch("color");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -132,7 +136,7 @@ export default function ClientesPage() {
     setSelectedServices([]);
     setCustomService("");
     setLinks([]);
-    reset({ name: "", slug: "", hasDesigner: true, active: true, brand: "roi", ticket: "", contractDate: "", setupFee: "", setupInstallments: "", driveUrl: "", usefulInfo: "", logoUrl1: "", logoUrl2: "", logoUrl3: "", notes: "" });
+    reset({ name: "", slug: "", hasDesigner: true, active: true, brand: "roi", color: "", ticket: "", contractDate: "", setupFee: "", setupInstallments: "", driveUrl: "", usefulInfo: "", logoUrl1: "", logoUrl2: "", logoUrl3: "", notes: "" });
     setOpen(true);
   }
 
@@ -149,6 +153,7 @@ export default function ClientesPage() {
       hasDesigner: client.hasDesigner,
       active: client.active,
       brand: client.brand,
+      color: client.color ?? "",
       ticket: client.ticket?.toString() ?? "",
       contractDate: client.contractDate ? client.contractDate.slice(0, 10) : "",
       setupFee: client.setupFee?.toString() ?? "",
@@ -187,6 +192,7 @@ export default function ClientesPage() {
         hasDesigner: data.hasDesigner,
         active: data.active,
         brand: data.brand,
+        color: data.color?.trim() || null,
         operatorIds: selectedOps,
       };
 
@@ -295,7 +301,10 @@ export default function ClientesPage() {
                   key={c.id}
                   className={`grid ${gridCols} items-center px-[26px] py-5 ${i < clients.length - 1 ? "border-b border-line" : ""}`}
                 >
-                  <span className="text-base font-semibold text-ink">{c.name}</span>
+                  <span className="flex items-center gap-2 min-w-0">
+                    <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: c.color || autoClientColor(c.id) }} title={c.color ? "Cor personalizada" : "Cor automática"} />
+                    <span className="text-base font-semibold text-ink truncate">{c.name}</span>
+                  </span>
                   <span>
                     <code className="inline-block bg-surface-hover border border-line rounded-[6px] px-2.5 py-1 text-[13.5px] text-ink-soft font-mono">
                       /r/{c.slug}
@@ -429,6 +438,43 @@ export default function ClientesPage() {
                   </button>
                 </div>
                 <p className="text-xs text-dim/70 mt-1.5">Define a estética da tela pública de avaliação (/r/{"{"}slug{"}"}).</p>
+              </div>
+
+              {/* Cor no kanban */}
+              <div>
+                <label className="text-xs text-dim block mb-2">Cor no kanban</label>
+                <div className="flex flex-wrap items-center gap-2">
+                  {CLIENT_COLORS.map((c) => (
+                    <button
+                      type="button"
+                      key={c}
+                      onClick={() => setValue("color", c)}
+                      title={c}
+                      className={`w-7 h-7 rounded-full border-2 transition-all ${colorValue === c ? "border-white scale-110" : "border-transparent hover:scale-105"}`}
+                      style={{ backgroundColor: c }}
+                    />
+                  ))}
+                  {/* cor personalizada */}
+                  <label className="w-7 h-7 rounded-full border border-line flex items-center justify-center cursor-pointer overflow-hidden relative" title="Cor personalizada">
+                    <Plus size={14} className="text-dim pointer-events-none" />
+                    <input
+                      type="color"
+                      value={colorValue && /^#[0-9a-fA-F]{6}$/.test(colorValue) ? colorValue : "#A78BFA"}
+                      onChange={(e) => setValue("color", e.target.value.toUpperCase())}
+                      className="absolute inset-0 opacity-0 cursor-pointer"
+                    />
+                  </label>
+                  {/* automática (limpa) */}
+                  <button
+                    type="button"
+                    onClick={() => setValue("color", "")}
+                    className={`px-3 h-7 rounded-full text-xs font-semibold border transition-all flex items-center gap-1.5 ${!colorValue ? "border-white text-white" : "border-line text-dim hover:border-white/50"}`}
+                  >
+                    <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: autoClientColor(editing?.id ?? nameValue ?? "novo") }} />
+                    Automática
+                  </button>
+                </div>
+                <p className="text-xs text-dim/70 mt-1.5">Cada cliente ganha uma cor no quadro. Sem escolha, é atribuída automaticamente.</p>
               </div>
 
               {/* Operadores */}

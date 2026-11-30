@@ -14,6 +14,7 @@ model Client {
   active        Boolean          @default(true)
   hasDesigner   Boolean          @default(true)
   brand         String           @default("roi") // "roi" | "nitroads"
+  color         String?          // Cor do cliente no kanban (hex, ex. "#60A5FA"); null = cor automática derivada do id
   // Campos admin-only
   ticket        Float?           // Ticket mensal (R$)
   contractDate  DateTime?        // Data de contratação
